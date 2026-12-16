@@ -1,0 +1,14 @@
+src/**
+test/**
+coverage/**
+.metrics/**
+target/**
+.vscode/**
+node_modules/**
+**/*.map
+*.vsix
+tsconfig.json
+eslint.config.mjs
+package-lock.json
+.github/**
+DEVELOPMENT.md
