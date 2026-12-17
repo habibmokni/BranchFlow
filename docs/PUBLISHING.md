@@ -4,7 +4,7 @@ No separate application server is needed. Start with a GitHub Release for direct
 
 ## GitHub Releases: direct downloads
 
-1. Test the extension locally and commit/push the source, including `media/branchflow-logo.png`.
+1. Test the extension locally and commit/push the source, including `media/branchflow-logo-v3.png`.
 2. Run `npm ci`, `npm run lint`, `npm run format:check`, `npm run coverage`, and `npm run package`. This version produces `branchflow-0.2.0.vsix`.
 3. Open [BranchFlow Releases](https://github.com/habibmokni/BranchFlow/releases), select **Draft a new release**, and create tag `v0.2.0` from the commit you tested. Use the same version as `package.json`.
 4. Add release notes and drag `branchflow-0.2.0.vsix` into the release assets. Save a draft for review, then publish when ready. The source-code ZIP automatically added by GitHub is not an installable extension; attach the VSIX explicitly.

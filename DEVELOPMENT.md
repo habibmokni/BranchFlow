@@ -63,3 +63,8 @@ Sources: [TypeScript 7 tooling constraints](https://devblogs.microsoft.com/types
 
 - Promoted the user's selected rounded, fluid BF concept from preview into `media/branchflow-logo-v3.png` and updated the manifest and README. Preserved previous concepts in the repository and excluded them from the VSIX to avoid shipping unused images.
 - Recorded the built-in generation tool and final prompt in `docs/BRANDING.md`. Rebuilt the extension package and checked asset/manifest consistency. Source complexity, duplication and mutation checks were skipped for this asset/documentation/manifest-only change; application code was unchanged.
+
+## Remove rejected logo concepts
+
+- Deleted the first two logo PNGs at the user's request, removed their obsolete package exclusions and branding notes, and corrected the publishing guide to reference the selected BF logo. Historical entries above record the earlier iterations.
+- Checked remaining asset references, documentation formatting and VSIX packaging. Crapper, dryer and mutator were skipped because this cleanup changes only image assets and documentation/configuration; no application source changed.

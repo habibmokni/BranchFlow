@@ -12,5 +12,3 @@ eslint.config.mjs
 package-lock.json
 .github/**
 DEVELOPMENT.md
-media/branchflow-logo.png
-media/branchflow-logo-v2.png
