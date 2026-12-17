@@ -19,6 +19,12 @@ let choices = [],
   statusBar,
   errorChoice;
 const vscode = {
+  ThemeIcon: class {
+    constructor(id) {
+      this.id = id;
+    }
+  },
+  QuickInputButtons: { Back: { tooltip: "Back" } },
   StatusBarAlignment: { Left: 1 },
   QuickPickItemKind: { Separator: -1 },
   ProgressLocation: { Notification: 15 },
@@ -41,6 +47,53 @@ const vscode = {
     openTextDocument: async (value) => value,
   },
   window: {
+    createQuickPick: () => {
+      const handlers = new Map();
+      const picker = {
+        value: "",
+        items: [],
+        activeItems: [],
+        selectedItems: [],
+        dispose() {
+          this.disposed = true;
+        },
+        show() {
+          queueMicrotask(() => {
+            const choose = choices.shift();
+            assert.ok(choose, `Unexpected picker: ${this.title}`);
+            const item = choose(
+              this.items,
+              { title: this.title, placeHolder: this.placeholder },
+              this,
+            );
+            if (item?.back) return handlers.get("onDidTriggerButton")();
+            if (!item) return handlers.get("onDidHide")();
+            this.selectedItems = [item];
+            handlers.get("onDidAccept")();
+          });
+        },
+      };
+      for (const name of [
+        "onDidAccept",
+        "onDidHide",
+        "onDidTriggerButton",
+        "onDidChangeValue",
+        "onDidTriggerItemButton",
+      ])
+        picker[name] = (callback) => {
+          handlers.set(name, callback);
+          return {
+            dispose() {
+              handlers.delete(name);
+            },
+          };
+        };
+      picker.search = (value) => {
+        picker.value = value;
+        handlers.get("onDidChangeValue")(value);
+      };
+      return picker;
+    },
     createStatusBarItem: () =>
       (statusBar = {
         ...disposable,
@@ -155,7 +208,10 @@ test("native command keeps chosen repository, confirms merge direction, remember
       (items) => items[1],
       (items) => {
         assert.ok(items.some((i) => i.label === "Favorites"));
-        assert.ok(items.some((i) => i.label === "Recent"));
+        assert.equal(
+          items.filter((i) => i.branch?.name === "feature").length,
+          1,
+        );
         return undefined;
       },
     ];
@@ -177,7 +233,10 @@ test("native command keeps chosen repository, confirms merge direction, remember
     assert.equal(git(folders[1], "branch", "--show-current"), "renamed");
     choices = [
       chooseSecond,
-      byAction("checkout"),
+      (_items, _options, picker) => {
+        picker.search("checkout");
+        return byAction("checkout")(picker.items);
+      },
       (items) => items.find((i) => i.label === "main"),
     ];
     await open();
@@ -197,20 +256,44 @@ test("native command keeps chosen repository, confirms merge direction, remember
       git(folders[1], "rev-parse", "--abbrev-ref", "@{upstream}"),
       "origin/main",
     );
-    choices = [chooseSecond, byBranch("main"), byAction("delete")];
+    choices = [
+      chooseSecond,
+      byBranch("main"),
+      (items) => {
+        assert.ok(!items.some((i) => i.action === "delete"));
+        assert.ok(!items.some((i) => i.action === "merge"));
+        return undefined;
+      },
+    ];
     await open();
-    assert.match(errors.pop(), /Cannot delete the current branch/);
     choices = [chooseSecond, byAction("fetch")];
     await open();
+    choices = [
+      chooseSecond,
+      (_items, _options, picker) => {
+        picker.search("feature");
+        return byBranch("feature")(picker.items);
+      },
+      () => ({ back: true }),
+      (items, _options, picker) => {
+        assert.equal(picker.value, "feature");
+        assert.equal(picker.activeItems[0].branch.name, "feature");
+        return undefined;
+      },
+    ];
+    await open();
+    assert.equal(choices.length, 0, "Back must reopen the previous search");
+    await writeFile(path.join(folders[1], "untracked"), "keep");
     errorChoice = "Open Source Control";
-    choices = [chooseSecond, byBranch("main"), byAction("delete")];
+    choices = [chooseSecond, byBranch("feature"), byAction("checkout")];
     await open();
-    errors.pop();
+    assert.match(errors.pop(), /uncommitted/);
     errorChoice = "Show Output";
-    choices = [chooseSecond, byBranch("main"), byAction("delete")];
+    choices = [chooseSecond, byBranch("feature"), byAction("checkout")];
     await open();
-    errors.pop();
+    assert.match(errors.pop(), /uncommitted/);
     errorChoice = undefined;
+    await rm(path.join(folders[1], "untracked"));
     vscode.window.activeTextEditor = {
       document: { uri: vscode.Uri.file(path.join(folders[1], "base")) },
     };

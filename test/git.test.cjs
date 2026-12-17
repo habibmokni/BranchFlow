@@ -192,3 +192,16 @@ test("update strategy rejects divergence in merge mode and rebases in rebase mod
       await rm(remote, { recursive: true, force: true });
     }
   }));
+test("recent checkout history includes switches made outside BranchFlow in newest-first order", () =>
+  fixture(async (repo, git) => {
+    git("branch", "feature");
+    git("branch", "release");
+    git("switch", "feature");
+    git("switch", "release");
+    git("switch", "main");
+    assert.deepEqual((await repo.recentBranches()).slice(0, 3), [
+      "main",
+      "release",
+      "feature",
+    ]);
+  }));

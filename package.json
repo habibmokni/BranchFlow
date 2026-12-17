@@ -1,6 +1,6 @@
 {
   "name": "branchflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Git branch management, made effortless.",
   "main": "./out/extension.js",
   "directories": {
@@ -77,6 +77,22 @@
           ],
           "default": "merge",
           "description": "Update with fast-forward-only merge (never creates an implicit merge commit) or rebase."
+        },
+        "branchflow.primaryBranches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "default": [
+            "main",
+            "master",
+            "production",
+            "prod",
+            "live"
+          ],
+          "description": "Branch names kept near the top under Primary branches. Uses a remote branch when no local branch exists. Set an empty list to disable."
         }
       }
     }
@@ -100,5 +116,6 @@
       "glob": "^14.0.9",
       "minimatch": "^11.0.13"
     }
-  }
+  },
+  "icon": "media/branchflow-logo-v3.png"
 }

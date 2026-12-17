@@ -66,6 +66,20 @@ export class GitRepository {
         };
       });
   }
+  async recentBranches(): Promise<string[]> {
+    const output = await this.run([
+      "reflog",
+      "-n",
+      "100",
+      "--format=%gs",
+      "HEAD",
+    ]).catch(() => "");
+    const names = output.split("\n").flatMap((line) => {
+      const match = /^checkout: moving from (.+) to (.+)$/.exec(line);
+      return match ? [match[2], match[1]] : [];
+    });
+    return [...new Set(names)];
+  }
   async assertCurrent(expected: string | undefined): Promise<void> {
     if ((await this.current()) !== expected)
       throw new Error(

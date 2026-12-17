@@ -41,3 +41,25 @@ Development dependencies reported moderate advisories during installation. There
 6. Crapper, dryer and mutator were skipped for this dependency/configuration/documentation-only refresh: no application source changed. Prior source metrics remain the baseline. No commits, pushes or publication were performed.
 
 Sources: [TypeScript 7 tooling constraints](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/), [minimatch advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4), [glob advisory](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g). Current package versions and peer ranges were checked directly against npm.
+
+## Native popup redesign and branding — December 17, 2026
+
+1. Reviewed the existing picker with the user, who chose actions first and requested prominent production/main/live and recent branch shortcuts. Split pure menu composition into `src/presentation.ts` and native picker lifecycle/navigation into `src/picker.ts`.
+2. Added a compact Actions section, current branch, configurable Primary branches, inline local favorite buttons, newest-first checkout history (including external Git switches), deduplicated branch sections and five recent shortcuts. Primary defaults: main/master/production/prod/live, with remote fallback when a local counterpart does not exist.
+3. Grouped contextual actions and made source/destination descriptions explicit. Hid redundant current-branch checkout/integration/delete choices. Added native Back navigation preserving the original search and focused branch.
+4. Added failing tests before implementation, then regression tests for menu composition, primary/remote behavior, checkout history, navigation, cancellation, favorite persistence failure, rapid favorite clicks and closing while persistence is pending. All 27 tests pass; overall measured line coverage is 96.96%, with 100% line coverage for the new presentation and picker modules.
+5. Ran build, ESLint, Prettier, packaging, crapper with measured LCOV and dryer at 0.8. All measured functions are below CRAP 10 (maximum 9.2); no duplication candidates. Mutation runs used the isolated `/private/tmp/branchflow-ux-validation.pH0qcM` copy and two workers. The presentation/native-picker run killed 72/75 mutations. Three surviving nullish-coalescing substitutions are equivalent for these types: MenuItem objects are truthy, an empty string falls back to the same empty string, and attached Git branch names are non-empty. Focused workflow/history mutations also exercised Back/accept/cancel and reflog parsing; one surviving Back mutation prompted an additional assertion that navigation actually consumed the restored-picker interaction. The recheck killed all 16 selected workflow mutations; the new reflog-parsing mutation was also killed.
+6. Attempted a native development-host preview. No completed native UI smoke test is claimed. The user chose to test manually and requested the preview be closed; the editor inventory then reported VS Code was no longer running. Restored the original launch configuration and removed the generated preview fixture from the build directory.
+7. Created a new BranchFlow logo with the built-in image generation tool, copied the original 1254 × 1254 PNG into `media/branchflow-logo.png`, and referenced it from the manifest and README. The prompt and asset notes are in `docs/BRANDING.md`.
+8. Added `docs/PUBLISHING.md` covering direct GitHub Release downloads, manual Marketplace upload, and Open VSX namespace/publication steps based on current official documentation. No external publication was performed.
+9. Bumped the extension to 0.2.0 and rebuilt `branchflow-0.2.0.vsix` with the logo. The local package includes the redesigned popup and documentation. No commits or pushes were performed.
+
+## Logo revision 2
+
+- Revised the logo after feedback that the first mark resembled P. Used the built-in image editor to create a B with two complete lobes and smaller junction details. Saved it as `media/branchflow-logo-v2.png`, preserving the original.
+- Updated manifest and README references and recorded the prompt in the branding notes. Rebuilt the VSIX. Complexity, duplication and mutation checks were skipped for this asset/documentation/manifest-only change; application code was unchanged.
+
+## Selected rounded BF logo
+
+- Promoted the user's selected rounded, fluid BF concept from preview into `media/branchflow-logo-v3.png` and updated the manifest and README. Preserved previous concepts in the repository and excluded them from the VSIX to avoid shipping unused images.
+- Recorded the built-in generation tool and final prompt in `docs/BRANDING.md`. Rebuilt the extension package and checked asset/manifest consistency. Source complexity, duplication and mutation checks were skipped for this asset/documentation/manifest-only change; application code was unchanged.

@@ -1,3 +1,5 @@
+<img src="media/branchflow-logo-v3.png" alt="BranchFlow logo" width="96" height="96" />
+
 # BranchFlow
 
 **Git branch management, made effortless.**
@@ -8,13 +10,18 @@ Click the status bar branch indicator, run **BranchFlow: Open Branches**, or pre
 
 ## Features
 
-- Current, local, remote, recent, and favorite branches, separated into native Quick Pick sections.
+- Actions first: Update Project, Fetch, Push, and New Branch, followed by clearly separated branch groups.
+- Current branch, primary branches, favorites, and up to five recent branches near the top. Each branch appears once; remaining branches stay searchable in Local and Remote groups.
+- Primary branches default to `main`, `master`, `production`, `prod`, and `live`. Customize `branchflow.primaryBranches` in Settings for names such as `release/stable`; remote branches appear here when no matching local branch exists.
+- Recents follow Git checkout history (including switches outside BranchFlow), with workspace history as a fallback. Deleted branches are omitted.
 - Checkout, create from a selected branch, checkout and rebase, checkout and update.
 - Explicitly directed merge and rebase with confirmation naming the repository and both branches.
 - Fetch all remotes with pruning; pull/update and push the current branch.
 - Compare commit changes with current (three-dot diff summary); view a branch-to-working-tree tracked-file diff in a native text editor.
 - Rename local branches, safely delete merged local branches, and choose a remote tracking branch for the current branch.
-- Repository-specific recent history and favorites stored in workspace state. Favorite a local branch from its actions menu.
+- Inline star buttons pin local favorites without closing the popup. Favorites and fallback recent history are repository-specific in workspace state.
+- Grouped branch actions with explicit integration direction and delete separated at the bottom. Redundant checkout, self-merge/rebase, and delete are hidden for the current branch.
+- A native Back button returns from branch actions to your previous search and selected branch. Type `checkout`, `merge`, or `rebase` to reveal direct operation shortcuts.
 
 Remote checkout uses `git switch --track`; if a conflicting local name already exists, Git reports it without overwriting anything. Checkout and Update can leave you on the selected branch if its subsequent update fails. Checkout and Rebase can likewise leave a rebase in progress. Resolve or abort using the editor's existing Git tools.
 
@@ -44,7 +51,9 @@ npm run package
 
 Press **F5** in VS Code to launch an Extension Development Host, then open a disposable repository. Test the command and shortcut, repository selection, local and remote checkout, merge direction, cancellation, favorites persistence, detached HEAD, missing upstream and a deliberate conflict. Validate the same workflow in Cursor and Antigravity before claiming support.
 
-The package script produces `branchflow-0.1.0.vsix`; install with **Extensions: Install from VSIX**. The publisher identifier `habibmokni` is provisional and must be verified/registered before Marketplace publication. A web search did not establish exclusive availability of the BranchFlow name; registry and trademark clearance remain publication tasks.
+The package script produces `branchflow-0.2.0.vsix`; install with **Extensions: Install from VSIX**. The publisher identifier `habibmokni` is provisional and must be verified/registered before Marketplace publication. A web search did not establish exclusive availability of the BranchFlow name; registry and trademark clearance remain publication tasks.
+
+For public downloads and Marketplace publication, see [Publishing BranchFlow](docs/PUBLISHING.md).
 
 ## Dependency maintenance
 
@@ -56,7 +65,7 @@ Scoped npm overrides select patched `minimatch` for VSIX packaging and patched `
 
 ## Architecture and compatibility
 
-`src/extension.ts` owns native Quick Picks, status bar, repository choice and workspace persistence. `src/git.ts` owns repository-scoped Git argument arrays and operation safety. Tests use actual temporary repositories; they never mutate this checkout's Git history. Built-in `vscode.git` API v1 supplies discovered repositories, Git executable path and refresh events. A small structural interface keeps the integration limited to the API members used. Git CLI handles operations consistently, without shell interpolation. See the [Git extension contract](https://github.com/microsoft/vscode/blob/main/extensions/git/src/api/git.d.ts) and [Quick Pick API](https://code.visualstudio.com/api/references/vscode-api#QuickPick).
+`src/extension.ts` owns the workflow, status bar, repository choice and workspace persistence. `src/presentation.ts` builds the menu hierarchy and applicable actions as pure data. `src/picker.ts` renders native Quick Picks, preserves navigation state and handles inline favorites. `src/git.ts` owns repository-scoped Git argument arrays, checkout history and operation safety. Tests use actual temporary repositories; they never mutate this checkout's Git history. Built-in `vscode.git` API v1 supplies discovered repositories, Git executable path and refresh events. A small structural interface keeps the integration limited to the API members used. Git CLI handles operations consistently, without shell interpolation. See the [Git extension contract](https://github.com/microsoft/vscode/blob/main/extensions/git/src/api/git.d.ts) and [Quick Pick API](https://code.visualstudio.com/api/references/vscode-api#QuickPick).
 
 Native Quick Picks follow the host theme and accessibility behavior. They cannot reproduce PhpStorm's anchored nested menus, directory tree, or popup settings exactly. BranchFlow uses a second picker for actions and supports full branch-name search rather than a directory tree. Tags and worktrees are outside this MVP.
 

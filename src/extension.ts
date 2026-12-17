@@ -1,6 +1,13 @@
 import * as vscode from "vscode";
 import * as path from "node:path";
 import { Branch, GitRepository, Operation } from "./git";
+import {
+  branchItems,
+  branchActions,
+  defaultPrimaryBranches,
+  MenuItem,
+} from "./presentation";
+import { pickMenu } from "./picker";
 interface Repository {
   rootUri: vscode.Uri;
   state: { onDidChange: vscode.Event<void> };
@@ -16,15 +23,6 @@ interface GitExtension {
   enabled: boolean;
   getAPI(version: 1): GitAPI;
 }
-interface Item extends vscode.QuickPickItem {
-  branch?: Branch;
-  action?: string;
-}
-const separator = (label: string): Item => ({
-  label,
-  kind: vscode.QuickPickItemKind.Separator,
-});
-
 class BranchFlow {
   private readonly bar = vscode.window.createStatusBarItem(
     vscode.StatusBarAlignment.Left,
@@ -126,54 +124,6 @@ class BranchFlow {
         ].slice(0, 10),
       );
   }
-  private branchItem(
-    branch: Branch,
-    current: string | undefined,
-    favorites: string[],
-  ): Item {
-    return {
-      label: `${branch.name === current && branch.kind === "local" ? "$(check)" : favorites.includes(branch.name) ? "$(star-full)" : "$(git-branch)"} ${branch.name}`,
-      description: `${branch.kind}${branch.upstream ? ` · ${branch.upstream}` : ""}`,
-      branch,
-    };
-  }
-  private items(
-    repo: GitRepository,
-    branches: Branch[],
-    current: string | undefined,
-  ): Item[] {
-    const favorites = this.remembered(repo, "favorites");
-    const item = (branch: Branch) =>
-      this.branchItem(branch, current, favorites);
-    const groups: Item[] = [];
-    for (const [label, names] of [
-      ["Favorites", favorites],
-      ["Recent", this.remembered(repo, "recent")],
-    ] as const) {
-      const found = branches.filter(
-        (b) => b.kind === "local" && names.includes(b.name),
-      );
-      if (found.length) groups.push(separator(label), ...found.map(item));
-    }
-    for (const kind of ["local", "remote"] as const)
-      groups.push(
-        separator(kind === "local" ? "Local" : "Remote"),
-        ...branches.filter((b) => b.kind === kind).map(item),
-      );
-    const actions = [
-      ["fetch", "$(cloud-download) Fetch all remotes"],
-      ["pull", "$(arrow-down) Update Project"],
-      ["push", "$(arrow-up) Push current branch"],
-      ["new", "$(add) New Branch…"],
-      ["merge", "$(git-merge) Merge branch into current…"],
-      ["rebase", "$(git-pull-request) Rebase current onto branch…"],
-      ["checkout", "$(git-branch) Checkout branch…"],
-    ];
-    return [
-      ...actions.map(([action, label]) => ({ label, action })),
-      ...groups,
-    ];
-  }
   async open(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
@@ -183,17 +133,7 @@ class BranchFlow {
       const repo = this.service(repository);
       const current = await repo.current();
       const branches = await repo.branches();
-      const selected = await vscode.window.showQuickPick<Item>(
-        this.items(repo, branches, current),
-        {
-          title: `BranchFlow · ${path.basename(repo.root)} · ${current ?? "Detached HEAD"}`,
-          placeHolder: "Search branches and actions",
-          matchOnDescription: true,
-        },
-      );
-      if (!selected) return;
-      if (selected.branch) await this.menu(repo, selected.branch, current);
-      else await this.action(repo, selected.action!, current, branches);
+      await this.browse(repo, branches, current);
       await this.remember(repo);
       await repository.status();
     } catch (error) {
@@ -201,6 +141,49 @@ class BranchFlow {
     } finally {
       this.busy = false;
       await this.refresh();
+    }
+  }
+  private async browse(
+    repo: GitRepository,
+    branches: Branch[],
+    current: string | undefined,
+  ) {
+    const recent = [
+      ...(await repo.recentBranches()),
+      ...this.remembered(repo, "recent"),
+    ];
+    const primary = vscode.workspace
+      .getConfiguration("branchflow", vscode.Uri.file(repo.root))
+      .get<string[]>("primaryBranches", defaultPrimaryBranches);
+    let value = "";
+    let selected: MenuItem | undefined;
+    while (true) {
+      const result = await pickMenu(
+        (search) =>
+          branchItems(
+            branches,
+            current,
+            this.remembered(repo, "favorites"),
+            recent,
+            !!search.trim(),
+            primary,
+          ),
+        {
+          title: `BranchFlow · ${path.basename(repo.root)}`,
+          placeHolder: `Search branches or actions · Current: ${current ?? "Detached HEAD"}`,
+          value,
+          selected,
+          favorite: (branch) => this.favorite(repo, branch),
+        },
+      );
+      if (result?.type !== "accept") return;
+      value = result.value;
+      selected = result.item;
+      if (selected.type === "action") {
+        await this.action(repo, selected.action, current, branches);
+        return;
+      }
+      if (!(await this.menu(repo, selected.branch, current))) return;
     }
   }
   private async showError(error: unknown) {
@@ -239,65 +222,38 @@ class BranchFlow {
     }
     await this.operation(repo, action as Operation, current ?? "", current);
   }
-  private branchActions(
-    repo: GitRepository,
-    branch: Branch,
-    current: string | undefined,
-  ): [string, string][] {
-    const actions: [string, string][] = [
-      ["checkout", "Checkout"],
-      ["new", `New Branch from '${branch.name}'…`],
-      ["checkoutRebase", `Checkout and Rebase onto '${current}'`],
-      ["checkoutUpdate", "Checkout and Update"],
-      ["compare", `Compare with '${current}'`],
-      ["diff", "Show Diff with Working Tree"],
-      ["rebase", `Rebase '${current}' onto '${branch.name}'`],
-      ["merge", `Merge '${branch.name}' into '${current}'`],
-    ];
-    if (branch.kind === "local")
-      actions.push([
-        "favorite",
-        this.remembered(repo, "favorites").includes(branch.name)
-          ? "Remove Favorite"
-          : "Add Favorite",
-      ]);
-    if (branch.kind === "local" && branch.name === current)
-      actions.push(
-        ["push", "Push"],
-        ["pull", "Pull"],
-        ["track", "Manage Tracked Branch…"],
-      );
-    if (branch.kind === "local")
-      actions.push(["rename", "Rename…"], ["delete", "Delete…"]);
-    return actions;
-  }
   private async menu(
     repo: GitRepository,
     branch: Branch,
     current: string | undefined,
-  ) {
-    const selected = await vscode.window.showQuickPick(
-      this.branchActions(repo, branch, current)
-        .filter(
-          ([id]) =>
-            current || ["checkout", "new", "diff", "favorite"].includes(id),
-        )
-        .map(([action, label]) => ({ action, label })),
+  ): Promise<boolean> {
+    const favorite = this.remembered(repo, "favorites").includes(branch.name);
+    const result = await pickMenu(
+      () => branchActions(branch, current, favorite),
       {
-        title: `BranchFlow · ${branch.name}`,
-        placeHolder: `Repository: ${repo.root}`,
+        title: `${path.basename(repo.root)} › ${branch.name}`,
+        placeHolder: `Choose an action · Current: ${current ?? "Detached HEAD"}`,
+        back: true,
       },
     );
-    if (!selected) return;
-    const action = selected.action;
+    if (result?.type === "back") return true;
+    if (result?.type !== "accept" || result.item.type !== "action")
+      return false;
+    await this.branchAction(repo, branch, current, result.item.action);
+    return false;
+  }
+  private async branchAction(
+    repo: GitRepository,
+    branch: Branch,
+    current: string | undefined,
+    action: string,
+  ) {
     if (action === "new") return this.create(repo, branch.name, current);
     if (action === "favorite") return this.favorite(repo, branch);
     if (["compare", "diff"].includes(action))
       return this.compare(repo, branch, current, action);
-    if (["rename", "delete", "track"].includes(action)) {
-      await this.manage(repo, branch, action, current);
-      return;
-    }
+    if (["rename", "delete", "track"].includes(action))
+      return this.manage(repo, branch, action, current);
     await this.operation(repo, action as Operation, branch.name, current);
   }
   private async favorite(repo: GitRepository, branch: Branch) {
