@@ -68,3 +68,9 @@ Sources: [TypeScript 7 tooling constraints](https://devblogs.microsoft.com/types
 
 - Deleted the first two logo PNGs at the user's request, removed their obsolete package exclusions and branding notes, and corrected the publishing guide to reference the selected BF logo. Historical entries above record the earlier iterations.
 - Checked remaining asset references, documentation formatting and VSIX packaging. Crapper, dryer and mutator were skipped because this cleanup changes only image assets and documentation/configuration; no application source changed.
+
+## Marketplace icon dimensions
+
+- Reproduced the reported upload rejection with a failing manifest asset test: the selected original was 1254 × 1254, exceeding the 1024 × 1024 maximum.
+- Exported the same approved logo as `media/icon.png` at 256 × 256 using macOS sips, switched the manifest to that export and retained the original for README/branding use. Added a test of the actual manifest-referenced PNG dimensions.
+- Rebuilt and inspected the VSIX icon and ran the test suite, lint and formatting checks. Crapper, dryer and mutator were skipped for this asset/manifest/documentation fix because no application source functions changed.
