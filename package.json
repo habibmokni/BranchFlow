@@ -1,6 +1,6 @@
 {
   "name": "branchflow",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Git branch management, made effortless.",
   "main": "./out/extension.js",
   "directories": {
