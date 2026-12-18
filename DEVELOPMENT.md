@@ -96,3 +96,8 @@ Sources: [TypeScript 7 tooling constraints](https://devblogs.microsoft.com/types
 - Documented the exact Marketplace Trusted Publishing policy, next-version commands, rerun behavior and manual fallback in `docs/PUBLISHING.md`. No credentials, policy changes or release tags were created locally.
 - Validation: workflow YAML parses, six release-version guard scenarios passed, dependency audit found zero vulnerabilities, lint/format checks and all 28 coverage tests passed (96.96% lines), and VSIX packaging passed. `actionlint` is unavailable; GitHub workflow execution and the Marketplace OIDC exchange require the owner's policy setup and a future release tag.
 - Skipped crapper, dryer and mutator because this change affects workflow configuration and documentation only, with no supported application source functions changed.
+
+## README release instructions
+
+- Added the maintainer version-bump and tag-push commands to the README, with release behavior and a link to the full publishing guide.
+- Checked Markdown formatting and diff whitespace. Skipped application tests, crapper, dryer and mutator because only documentation changed.

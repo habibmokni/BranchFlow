@@ -82,6 +82,19 @@ Press **F5** in VS Code to run an Extension Development Host, then open a dispos
 
 See the [contributing guide](CONTRIBUTING.md), [development notes](docs/DEVELOPMENT.md), [security policy](SECURITY.md) and [maintainer publishing guide](docs/PUBLISHING.md).
 
+## Publishing updates (maintainers)
+
+From a clean, up-to-date `main` checkout with your changes committed, create and push a patch release:
+
+```sh
+npm version patch -m "chore: release %s"
+git push origin main --follow-tags
+```
+
+Use `minor` for new features or `major` for breaking changes. `npm version` updates both manifests and creates the version commit and annotated tag. Pushing that tag triggers **Publish Marketplace**, which validates, tests, packages and publishes the extension using Trusted Publishing without stored credentials. Ordinary commits do not publish an update.
+
+Watch the release in [GitHub Actions](https://github.com/habibmokni/BranchFlow/actions). See the [maintainer publishing guide](docs/PUBLISHING.md) for policy setup, release requirements and troubleshooting. GitHub Releases and Open VSX publishing are separate steps.
+
 ## Contributing
 
 Bug reports, feature suggestions and focused pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before starting a change. Please report suspected vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
