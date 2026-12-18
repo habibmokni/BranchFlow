@@ -8,6 +8,8 @@ An MIT-licensed, open source Git branch manager for VS Code compatible desktop e
 
 [Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=habibmokni.branchflow) · [Report a bug](https://github.com/habibmokni/BranchFlow/issues) · [Contribute](CONTRIBUTING.md)
 
+![BranchFlow popup showing Git actions and local and remote branches](media/screenshots/branch-picker.png)
+
 ## Install
 
 In VS Code, search Extensions for **BranchFlow** by **habibmokni**, or open Quick Open with **⌘P** / **Ctrl+P** and run:

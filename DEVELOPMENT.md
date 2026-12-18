@@ -101,3 +101,8 @@ Sources: [TypeScript 7 tooling constraints](https://devblogs.microsoft.com/types
 
 - Added the maintainer version-bump and tag-push commands to the README, with release behavior and a link to the full publishing guide.
 - Checked Markdown formatting and diff whitespace. Skipped application tests, crapper, dryer and mutator because only documentation changed.
+
+## README screenshot
+
+- Added the owner-provided BranchFlow screenshot unchanged under `media/screenshots/branch-picker.png` and displayed it below the README introduction with descriptive alt text.
+- Verified Markdown formatting, image inclusion in the extension package file list and diff whitespace. Application tests, crapper, dryer and mutator were skipped because only documentation and a static image changed.
