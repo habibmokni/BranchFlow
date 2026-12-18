@@ -2,7 +2,7 @@
 
 BranchFlow is published to the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=habibmokni.branchflow) as `habibmokni.branchflow`. Its publisher is `habibmokni`. Keep that identity stable so existing users receive updates.
 
-This guide describes maintainer actions. Building a package or pushing source code does not publish an extension update automatically.
+This guide describes maintainer actions. Pushing source code alone does not publish an extension update. Pushing a matching version tag runs the Marketplace publishing workflow described below.
 
 ## Prepare a release
 
@@ -11,15 +11,43 @@ This guide describes maintainer actions. Building a package or pushing source co
 3. The manifest icon is `media/icon.png`, a 256 × 256 export of the selected logo. Keep it between 128 and 1024 pixels on each side. The regression test checks the actual referenced PNG.
 4. Commit/push the tested source, documentation and assets. Tag the exact tested commit when creating a release. Keep version numbers aligned with the package you upload.
 
-## Update the VS Code Marketplace
+## Configure Trusted Publishing once
 
-Sign in at [Marketplace publisher management](https://marketplace.visualstudio.com/manage), select the existing BranchFlow extension under `habibmokni`, choose its update/upload action and upload the new VSIX. Do not create a second listing for a normal update. Users receive registry updates according to their editor settings after the new version is available.
+Open [publisher management](https://marketplace.visualstudio.com/manage/publishers/habibmokni) with a publisher Owner account. Select **Trusted Publishing → Create** and enter:
 
-Keep the GitHub repository public so repository links and relative README links/images resolve for Marketplace visitors. A newer GitHub README is not automatically copied into the existing Marketplace listing; include it in the next uploaded package.
+| Field            | Value                                                        |
+| ---------------- | ------------------------------------------------------------ |
+| Policy name      | BranchFlow releases                                          |
+| Repository owner | `habibmokni`                                                 |
+| Repository       | `BranchFlow`                                                 |
+| Workflow         | `publish.yml`                                                |
+| Environment      | Leave empty (the workflow does not use a GitHub environment) |
 
-Manual VSIX upload avoids setting up command-line publishing credentials. For CI publishing, follow Microsoft's current Microsoft Entra ID guidance rather than introducing long-lived/global PAT-based publishing. Never commit tokens to repository files.
+Create the policy. No PAT, repository secret, Azure application or stored publishing password is needed. The workflow requests a short-lived GitHub OIDC token using `id-token: write` and the installed `vsce` supports `--oidc`. If the repository is still private, Microsoft requires the first workflow run within 48 hours after creating the policy to activate it.
 
-See [Microsoft's publishing guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension). Registry access and policies differ between VS Code forks; verify each editor rather than assuming Marketplace availability.
+See [Microsoft's Trusted Publishing instructions](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace).
+
+## Publish a version tag
+
+Merge the workflow and release changes into `main` first. From a clean, up-to-date `main` checkout, prepare the next version (currently `0.2.0` is already published):
+
+```bash
+git switch main
+git pull --ff-only
+npm version patch -m "chore: release %s"
+git push origin main
+git push origin v0.2.1
+```
+
+`npm version patch` updates both manifests and creates the version commit and tag. Use `minor` or `major` when appropriate, and replace the example tag with the exact version it prints. Push only the intended release tag; do not reuse `v0.2.0`.
+
+[Publish Marketplace](../.github/workflows/publish.yml) runs for pushed `v*` tags. It rejects prerelease/malformed versions, tags that differ from either manifest, and commits outside `main`. It installs locked dependencies, audits them, runs lint, formatting and coverage tests, packages the extension and saves the VSIX as an Actions artifact. Only then does it publish that exact package using Trusted Publishing. Publishing runs are serialized. Ordinary branch pushes and pull requests continue to validate without publishing.
+
+Watch the **Publish Marketplace** run in [GitHub Actions](https://github.com/habibmokni/BranchFlow/actions). If a check fails before publication, fix it and release a new version/tag. If only authentication or a temporary registry error fails, configure/fix the policy and rerun the failed job for the same tag. Check Marketplace first if a previous attempt might already have published: existing versions cannot be overwritten, and a duplicate publication intentionally fails.
+
+After Marketplace accepts the update, existing users receive it according to their editor settings. README and asset changes reach the listing through the published package. GitHub Releases and Open VSX remain separate manual steps below.
+
+For a manual fallback, upload the tested VSIX to the existing BranchFlow listing in publisher management. Do not create a second listing for an update. Keep the GitHub repository public so repository and README asset links resolve for visitors.
 
 ## Keep publisher access independent of an employer
 
@@ -36,7 +64,7 @@ See [publisher membership and roles](https://learn.microsoft.com/en-us/visualstu
 
 ## GitHub Releases: direct downloads
 
-1. Open [BranchFlow Releases](https://github.com/habibmokni/BranchFlow/releases), select **Draft a new release**, and choose a tag matching the version and commit you tested. For the existing 0.2.0 package, the corresponding tag would be `v0.2.0`.
+1. Open [BranchFlow Releases](https://github.com/habibmokni/BranchFlow/releases), select **Draft a new release**, and choose a tag matching the version and commit you tested. Use the tag already published by the workflow (for example, `v0.2.1`); creating a new `v*` tag also triggers Marketplace publishing.
 2. Add release notes and attach the matching `branchflow-<version>.vsix` file. The source-code ZIP automatically added by GitHub is not an installable extension; attach the VSIX explicitly.
 3. Review the draft, then publish when ready. Share the published release URL. Public repositories allow anonymous public downloads; private releases require repository access.
 

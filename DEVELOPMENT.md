@@ -89,3 +89,10 @@ Sources: [TypeScript 7 tooling constraints](https://devblogs.microsoft.com/types
 - At the owner's explicit request, rewrote author and committer emails on historical commits. Initially prepared a GitHub noreply identity, then applied the personal Outlook address supplied by the owner and configured it for this repository's future commits. The global/work-repository identity is not changed.
 - The authorized procedure preserves a local Git bundle before rewriting, checks that committed file trees remain identical, and pushes main using an explicit force-with-lease against the fetched remote tip. A history rewrite changes commit IDs, so collaborators must re-clone or otherwise reconcile existing local branches.
 - Added instructions for maintaining Marketplace ownership through a personally controlled Microsoft account. Repository preparation does not change Microsoft accounts, publisher membership, GitHub visibility or security settings.
+
+## Tag-based Marketplace publishing
+
+- Added `.github/workflows/publish.yml` for stable version tags. It checks both manifest versions and main ancestry before auditing, validating, packaging and publishing the saved VSIX using OIDC. Publishing runs are serialized; regular CI remains validation-only.
+- Documented the exact Marketplace Trusted Publishing policy, next-version commands, rerun behavior and manual fallback in `docs/PUBLISHING.md`. No credentials, policy changes or release tags were created locally.
+- Validation: workflow YAML parses, six release-version guard scenarios passed, dependency audit found zero vulnerabilities, lint/format checks and all 28 coverage tests passed (96.96% lines), and VSIX packaging passed. `actionlint` is unavailable; GitHub workflow execution and the Marketplace OIDC exchange require the owner's policy setup and a future release tag.
+- Skipped crapper, dryer and mutator because this change affects workflow configuration and documentation only, with no supported application source functions changed.
