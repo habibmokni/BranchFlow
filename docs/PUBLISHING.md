@@ -4,6 +4,10 @@ BranchFlow is published to the [VS Code Marketplace](https://marketplace.visuals
 
 This guide describes maintainer actions. Pushing source code alone does not publish an extension update. Pushing a matching version tag runs the Marketplace publishing workflow described below.
 
+## Listing content
+
+`README.md` is the GitHub project README. `MARKETPLACE.md` is the user-facing Marketplace overview. `npm run package` passes `--readme-path MARKETPLACE.md` to VSCE, so local packages, CI artifacts and tag-triggered publishing all use the same overview without modifying the GitHub README. Keep screenshot paths relative to the repository root. The publishing workflow uploads the resulting VSIX unchanged; listing edits require a new version/tag to reach Marketplace.
+
 ## Prepare a release
 
 1. Test the changes locally and review the README, [MIT license](../LICENSE), icon and compatibility claims. Update the version in `package.json` and the lockfile for each new Marketplace release; do not reuse an already published version.

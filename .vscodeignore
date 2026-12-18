@@ -12,3 +12,6 @@ eslint.config.mjs
 package-lock.json
 .github/**
 DEVELOPMENT.md
+
+# VSCE replaces the GitHub README with MARKETPLACE.md
+README.md

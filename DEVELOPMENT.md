@@ -106,3 +106,10 @@ Sources: [TypeScript 7 tooling constraints](https://devblogs.microsoft.com/types
 
 - Added the owner-provided BranchFlow screenshot unchanged under `media/screenshots/branch-picker.png` and displayed it below the README introduction with descriptive alt text.
 - Verified Markdown formatting, image inclusion in the extension package file list and diff whitespace. Application tests, crapper, dryer and mutator were skipped because only documentation and a static image changed.
+
+## Separate Marketplace overview
+
+- Added `MARKETPLACE.md` with user-focused features, screenshot, quick usage, settings, requirements and support links. Kept the GitHub README unchanged.
+- Configured the shared package command to select the Marketplace README and labeled the publishing workflow's packaging step. Excluded the original README from the VSIX to avoid VSCE's case-insensitive duplicate README paths; documented the content flow in the publishing guide.
+- Validation: build/package passed; inspected the VSIX Details asset to confirm it contains the Marketplace overview without release commands, includes the screenshot and retains rewritten image links. Confirmed the GitHub README still has maintainer instructions. Formatting and whitespace checks passed.
+- Skipped application tests, crapper, dryer and mutator because only documentation and packaging/workflow configuration changed. No runtime source functions changed. No release, commit or push performed.
