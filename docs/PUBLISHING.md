@@ -1,32 +1,59 @@
 # Publishing BranchFlow
 
-No separate application server is needed. Start with a GitHub Release for direct downloads, then publish to editor registries for discovery and automatic updates. These instructions prepare publication; nothing has been published automatically.
+BranchFlow is published to the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=habibmokni.branchflow) as `habibmokni.branchflow`. Its publisher is `habibmokni`. Keep that identity stable so existing users receive updates.
+
+This guide describes maintainer actions. Building a package or pushing source code does not publish an extension update automatically.
+
+## Prepare a release
+
+1. Test the changes locally and review the README, [MIT license](../LICENSE), icon and compatibility claims. Update the version in `package.json` and the lockfile for each new Marketplace release; do not reuse an already published version.
+2. Run `npm ci`, `npm run lint`, `npm run format:check`, `npm run coverage` and `npm run package`. Inspect the package contents and install the generated VSIX in a disposable test workspace.
+3. The manifest icon is `media/icon.png`, a 256 × 256 export of the selected logo. Keep it between 128 and 1024 pixels on each side. The regression test checks the actual referenced PNG.
+4. Commit/push the tested source, documentation and assets. Tag the exact tested commit when creating a release. Keep version numbers aligned with the package you upload.
+
+## Update the VS Code Marketplace
+
+Sign in at [Marketplace publisher management](https://marketplace.visualstudio.com/manage), select the existing BranchFlow extension under `habibmokni`, choose its update/upload action and upload the new VSIX. Do not create a second listing for a normal update. Users receive registry updates according to their editor settings after the new version is available.
+
+Keep the GitHub repository public so repository links and relative README links/images resolve for Marketplace visitors. A newer GitHub README is not automatically copied into the existing Marketplace listing; include it in the next uploaded package.
+
+Manual VSIX upload avoids setting up command-line publishing credentials. For CI publishing, follow Microsoft's current Microsoft Entra ID guidance rather than introducing long-lived/global PAT-based publishing. Never commit tokens to repository files.
+
+See [Microsoft's publishing guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension). Registry access and policies differ between VS Code forks; verify each editor rather than assuming Marketplace availability.
+
+## Keep publisher access independent of an employer
+
+Use a Microsoft account you personally control for publisher ownership. While you still have access to the existing account:
+
+1. Sign in to Marketplace with the personal account in a separate browser profile or private window, then copy its Marketplace user ID from the account menu.
+2. Sign in with the current publisher owner, select the existing `habibmokni` publisher, open **Members → Add**, and add the personal account's user ID with the **Owner** role.
+3. Sign back in with the personal account and verify that it can manage the existing publisher, extension and membership. Keep the publisher/extension IDs unchanged so the listing and update channel remain the same.
+4. Review publisher contact details, account recovery methods and any publishing credentials tied to the work account. Only remove the old membership after the personal account's Owner access has been verified.
+
+A personal Microsoft account using a work email as a sign-in alias can generally add a personal alias and make it primary. A company-managed work/school Microsoft Entra account cannot simply be converted into a personal Microsoft account; add a separate personal owner instead. Updating a contact email alone does not transfer publisher permissions.
+
+See [publisher membership and roles](https://learn.microsoft.com/en-us/visualstudio/extensibility/walkthrough-publishing-a-visual-studio-extension?view=visualstudio#add-additional-users-to-manage-your-publisher-account) and [Microsoft personal/work account differences](https://support.microsoft.com/en-us/accounts-billing/manage/combining-microsoft-accounts). Complete account and access changes yourself; repository changes do not perform them.
 
 ## GitHub Releases: direct downloads
 
-1. Test the extension locally and commit/push the source, including `media/branchflow-logo-v3.png`.
-2. Run `npm ci`, `npm run lint`, `npm run format:check`, `npm run coverage`, and `npm run package`. This version produces `branchflow-0.2.0.vsix`.
-3. Open [BranchFlow Releases](https://github.com/habibmokni/BranchFlow/releases), select **Draft a new release**, and create tag `v0.2.0` from the commit you tested. Use the same version as `package.json`.
-4. Add release notes and drag `branchflow-0.2.0.vsix` into the release assets. Save a draft for review, then publish when ready. The source-code ZIP automatically added by GitHub is not an installable extension; attach the VSIX explicitly.
-5. Share the published release URL. For anonymous public downloads, the repository must be public; private releases require repository access.
+1. Open [BranchFlow Releases](https://github.com/habibmokni/BranchFlow/releases), select **Draft a new release**, and choose a tag matching the version and commit you tested. For the existing 0.2.0 package, the corresponding tag would be `v0.2.0`.
+2. Add release notes and attach the matching `branchflow-<version>.vsix` file. The source-code ZIP automatically added by GitHub is not an installable extension; attach the VSIX explicitly.
+3. Review the draft, then publish when ready. Share the published release URL. Public repositories allow anonymous public downloads; private releases require repository access.
 
-People download the VSIX, open the editor's Command Palette, run **Extensions: Install from VSIX…**, and select it. GitHub-hosted VSIX downloads alone do not provide an editor update channel; users need to download later releases manually. VS Code supports automatic updates when a matching extension is published to its configured registry.
+People download the VSIX and run **Extensions: Install from VSIX…** in their editor. GitHub-hosted VSIX downloads alone do not provide an editor update channel; users need to download later releases manually. VS Code supports automatic updates when a matching extension is published to its configured registry.
 
 See [GitHub's release documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
-
-## VS Code Marketplace: discovery and updates
-
-1. Sign in at [Marketplace publisher management](https://marketplace.visualstudio.com/manage) and create a publisher. The manifest currently uses `habibmokni`; verify that you own/can register that exact publisher ID. If you choose another ID, update `package.json` and rebuild before publishing. The resulting extension identity is `<publisher>.branchflow`.
-2. Review the README, logo, MIT license, repository visibility and compatibility claims. Push the logo and documentation so relative README links/images resolve publicly. Name/identifier availability has not been verified.
-3. Run `npm run package` and use the Marketplace management UI to upload the generated VSIX as a new VS Code extension. Subsequent versions can be uploaded from the same management page. Each published update needs a new package version.
-4. After the listing is available, people can find BranchFlow in the VS Code Extensions view and receive registry updates according to their editor settings.
-
-Manual VSIX upload avoids setting up command-line publishing credentials for the first release. For later CI publishing, follow Microsoft's current Microsoft Entra ID guidance; the current documentation recommends that over long-lived/global PAT-based publishing. Do not copy tokens into repository files.
-
-See [Microsoft's publishing guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension). Registry access and policies differ between VS Code forks; verify each editor rather than assuming Marketplace availability.
 
 ## Open VSX: other compatible registries
 
 For editors configured to use [Open VSX](https://open-vsx.org), follow its [publishing guide](https://github.com/eclipse-openvsx/openvsx/wiki/Publishing-Extensions): create an Eclipse account, review/sign the Publisher Agreement yourself, create an access token, create the namespace matching the manifest publisher, then publish the same tested VSIX with the `ovsx` CLI. The guide documents the commands and namespace ownership process.
 
 VS Code Marketplace and Open VSX are separate registries. Publishing to one does not automatically publish to the other. Direct VSIX downloads remain the fallback for compatible editors whose registry does not contain BranchFlow.
+
+## Repository visibility handoff
+
+When preparing this repository to become public, review tracked files, reachable Git history and previous Actions logs. Changing visibility also exposes historical content; deleting a file in a later commit does not erase it from history.
+
+After pushing the repository preparation changes, the owner can change visibility in **Settings → General → Danger Zone → Change repository visibility**. Then enable **Private vulnerability reporting** in the repository's security settings so the private report link in [SECURITY.md](../SECURITY.md) works. Check the README and Marketplace image links while signed out.
+
+The local preparation does not change repository visibility, enable GitHub security settings, or publish a release. See [GitHub visibility documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) and [private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository).

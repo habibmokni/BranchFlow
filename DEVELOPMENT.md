@@ -74,3 +74,18 @@ Sources: [TypeScript 7 tooling constraints](https://devblogs.microsoft.com/types
 - Reproduced the reported upload rejection with a failing manifest asset test: the selected original was 1254 × 1254, exceeding the 1024 × 1024 maximum.
 - Exported the same approved logo as `media/icon.png` at 256 × 256 using macOS sips, switched the manifest to that export and retained the original for README/branding use. Added a test of the actual manifest-referenced PNG dimensions.
 - Rebuilt and inspected the VSIX icon and ran the test suite, lint and formatting checks. Crapper, dryer and mutator were skipped for this asset/manifest/documentation fix because no application source functions changed.
+
+## Public repository preparation — December 18, 2026
+
+- Reworked the README around the published Marketplace extension, installation, configuration, Git safety/privacy, compatibility and the MIT license. Kept the standard MIT text and existing copyright intact; added contributor licensing guidance and filled in package author/search metadata.
+- Added CONTRIBUTING.md, SECURITY.md and a development guide; updated the publishing guide for subsequent releases and the owner's manual visibility/private-reporting handoff. Expanded formatting checks to cover the public docs and GitHub workflow.
+- Set CI's GITHUB_TOKEN permissions to contents:read and disabled checkout credential persistence. Ignored local environment files/logs while retaining example environment files. No runtime source behavior changed.
+- Targeted credential-pattern checks found no matches in 40 historical text blobs reachable from local refs, commit messages, or the four available GitHub Actions logs (158,952 bytes total). Binary images were not scanned. Gitleaks/TruffleHog were unavailable; this was a limited pattern review, not a guarantee of no secrets. A work email in commit metadata was separately flagged to the owner before changing visibility.
+- All 28 tests, build, lint, formatting and VSIX packaging passed; local documentation links, manifest/lockfile consistency, environment ignore rules and the unchanged MIT license were checked. Crapper, dryer and mutator were skipped because only documentation, package metadata and repository configuration changed; no application source functions changed.
+- Repository visibility and GitHub security settings remain owner actions. No Marketplace update or GitHub release was published during preparation.
+
+## Public-history identity preparation
+
+- At the owner's explicit request, rewrote author and committer emails on historical commits. Initially prepared a GitHub noreply identity, then applied the personal Outlook address supplied by the owner and configured it for this repository's future commits. The global/work-repository identity is not changed.
+- The authorized procedure preserves a local Git bundle before rewriting, checks that committed file trees remain identical, and pushes main using an explicit force-with-lease against the fetched remote tip. A history rewrite changes commit IDs, so collaborators must re-clone or otherwise reconcile existing local branches.
+- Added instructions for maintaining Marketplace ownership through a personally controlled Microsoft account. Repository preparation does not change Microsoft accounts, publisher membership, GitHub visibility or security settings.
